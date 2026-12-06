@@ -54,6 +54,7 @@ export default function ProjectPage() {
             </View>
           ))}
         </View>
+        {project.link && <SiteLink href={project.link.url}>{project.link.label}</SiteLink>}
       </View>
       {project.metrics && (
         <Section title="Reported results">

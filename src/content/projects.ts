@@ -19,6 +19,7 @@ export interface Project {
   duration?: string;
   status: string;
   stack: readonly string[];
+  link?: { label: string; url: `https://${string}` };
   metrics?: readonly { value: string; label: string }[];
   metricContext?: string;
   pipeline: readonly string[];
@@ -137,31 +138,36 @@ export const projects: readonly Project[] = [
     ],
   },
   {
-    slug: 'silentsql',
+    slug: 'loom4',
     card: {
-      title: 'SilentSQL',
-      label: 'Generative AI',
-      detail: 'LLM evaluation',
+      title: 'Loom4',
+      label: 'Text-to-SQL',
+      detail: 'On-premises AI business intelligence',
       cover: {
-        light: require('../../assets/projects/covers/silentsql-light.webp'),
-        dark: require('../../assets/projects/covers/silentsql.webp'),
+        light: require('../../assets/projects/covers/loom4-light.webp'),
+        dark: require('../../assets/projects/covers/loom4.webp'),
       },
     },
-    title: 'SilentSQL',
-    summary: 'An experimental workflow for grading model-generated SQL by executing it against test fixtures.',
-    category: 'LLM Evaluation',
+    title: 'Loom4: AI Business Intelligence on Your Own Servers',
+    summary: 'A product from Kedata Indonesia that lets staff ask business questions in plain language and answers from a knowledge graph of their own databases, without data leaving their infrastructure.',
+    category: 'Generative AI',
     filters: ['Generative AI', 'Backend'],
-    status: 'Experimental evaluation',
-    stack: ['Python', 'SQLite', 'SQL'],
-    pipeline: ['Natural-language task', 'Generated SQL', 'SQLite fixture', 'Execution grade'],
+    role: 'Backend engineer',
+    organization: 'Kedata Indonesia',
+    status: 'Product in use; Rust rewrite in progress',
+    stack: ['Python', 'FastAPI', 'FastMCP', 'Neo4j', 'MongoDB', 'Ollama', 'Rust', 'Axum'],
+    link: { label: 'Visit loom4.kedata.cloud', url: 'https://loom4.kedata.cloud/' },
+    pipeline: ['Business question', 'Tool selection', 'Knowledge-graph search', 'SQL generation and validation', 'Answer from the connected database'],
     sections: [
-      { title: 'Problem', text: 'Different SQL queries can answer the same question. Exact string matching can reject valid answers and miss incorrect queries that look similar to the reference.' },
-      { title: 'Method and architecture', text: 'Each task pairs a natural-language question with SQLite fixtures and reference SQL. The Python runner collects a single model response, and the grader compares its executed result with the reference. Validation tests check the grading behavior.' },
+      { title: 'Problem', text: 'The answer to a business question sits in a database, but getting it takes someone who knows SQL and which of hundreds of tables join. The data also cannot be sent to an outside AI service, so the models and the knowledge about the schema have to live on the customer’s own servers.' },
+      { title: 'Contribution', text: 'I wrote most of the Python backend (73 of its 151 commits) and a share of the SQL service and the web app. That covers connecting a customer’s own database, importing its schema into the knowledge graph, choosing which tool answers a question, generating and checking the SQL, business concepts, teams and sharing, and security hardening. Since October 2026 I have also been rebuilding the backend in Rust. A teammate built most of the web interface.' },
+      { title: 'Method and architecture', text: 'A question first goes to a tool selector. The knowledge-graph search then finds the tables, columns, relationships and business concepts that matter, and adds sample rows and short column summaries. A model served locally through Ollama writes the SQL. A validation step checks it, a failed syntax check gets up to two retries, and the query runs on the database the user connected.' },
       {
         title: 'Why this works',
-        text: 'Executing the generated and reference queries against the same data grades the answers they return. A join and a subquery can both pass when they produce the expected result. Fixtures with edge cases help expose plausible-looking SQL that gives the wrong answer, such as a query that drops customers with zero orders.',
+        text: 'The model never has to guess the schema: it receives the relevant tables, join paths and real example values, and the prompt requires exact table and column names. When the graph search finds nothing relevant, the backend reads the schema directly instead of returning an empty answer. When a relationship is not declared, joins are inferred from column names. Tool selection mixes pattern matching with embeddings, so known phrasings route fast and paraphrases still land on the right tool.',
       },
-      { title: 'Limitations and lessons', text: 'Results are specific to the fixture data and grading rules. Model versions, prompt conditions, trial counts, and run logs are needed before reporting comparative scores.' },
+      { title: 'Decisions and trade-offs', text: 'The graph store runs as a single Neo4j database with a user filter on every search, because Community Edition cannot give each user a database; the cost is that isolation depends on every query carrying that filter. Neo4j is optional in the health check, so the service stays up without it. Timeouts grew from 30 to 300 seconds after slow concept generation on CPU-only servers, and knowledge processing runs in the background with a status endpoint. The Rust monolith replaces three services (the FastAPI backend, the SQL service and the web server) with one binary, and it keeps Python-compatible behaviour, including tokens, password hashing and encrypted secrets, so existing users and stored data keep working.' },
+      { title: 'Limitations and lessons', text: 'I do not have a published evaluation set for the SQL answers, so this page makes no accuracy claim. The Rust rewrite is in progress and not every endpoint has moved yet. On customer hardware, the slowest step is the language model, so the design has to plan for waiting: background jobs, long timeouts and a fallback when search comes back empty.' },
     ],
   },
 ];

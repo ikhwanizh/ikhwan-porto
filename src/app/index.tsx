@@ -26,7 +26,6 @@ export default function Home() {
           <Text>{profile.title}</Text>
         </View>
         <View style={[styles.callout, { backgroundColor: colors.tint }]}>
-          <Text variant="h2">Building intelligent systems through AI and software engineering.</Text>
           <Text tone="muted">{profile.intro}</Text>
         </View>
         <View style={styles.actions}>
