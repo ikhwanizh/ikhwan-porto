@@ -1,5 +1,19 @@
 export const categories = ['Research', 'Applied AI', 'Edge AI', 'Generative AI', 'Backend', 'Mobile'] as const;
 
+export type Tone = 'slate' | 'green' | 'blue' | 'violet' | 'amber';
+
+export interface ArchNode {
+  title: string;
+  detail?: string;
+  tone?: Tone;
+}
+
+/** One layer of the architecture diagram. `join` says how it connects to the row above. */
+export interface ArchRow {
+  nodes: readonly ArchNode[];
+  join?: 'pair' | 'all';
+}
+
 type CoverAsset = number | { uri: string };
 
 export interface Project {
@@ -22,7 +36,7 @@ export interface Project {
   link?: { label: string; url: `https://${string}` };
   metrics?: readonly { value: string; label: string }[];
   metricContext?: string;
-  pipeline: readonly string[];
+  architecture: readonly ArchRow[];
   figure?: { source: number; alt: string; caption: string; aspectRatio: number };
   sections: readonly { title: string; text: string }[];
 }
@@ -53,7 +67,20 @@ export const projects: readonly Project[] = [
       { value: '7.27 m', label: 'Coordinate RMSE' },
     ],
     metricContext: 'The portfolio’s UJIIndoorLoc test output reports these three metrics together. The 7.27 m coordinate RMSE was below the project’s 10 m target. The exact test inputs and checkpoint would be needed to reproduce the run.',
-    pipeline: ['520 access-point features', 'Preprocessing and augmentation', 'Vector and 23 × 23 inputs', 'Fused representation', 'Multi-task prediction'],
+    architecture: [
+      { nodes: [{ title: 'Wi-Fi fingerprint', detail: '520 access-point signals' }] },
+      { nodes: [{ title: 'Preprocessing and augmentation', detail: 'standardize, drop readings, add noise' }] },
+      { nodes: [
+        { title: 'Vector branch', detail: 'standardized features', tone: 'green' },
+        { title: 'Convolutional branch', detail: '23 × 23 grid', tone: 'blue' },
+      ] },
+      { nodes: [{ title: 'Fused representation', tone: 'violet' }] },
+      { nodes: [
+        { title: 'Building', detail: 'classify', tone: 'amber' },
+        { title: 'Floor', detail: 'classify', tone: 'amber' },
+        { title: 'Coordinates', detail: 'regress', tone: 'amber' },
+      ] },
+    ],
     sections: [
       { title: 'Problem', text: 'Wi-Fi signal strengths are sparse and noisy. Reflections and differences between devices change fingerprints, and similar signals across floors introduce ambiguity.' },
       { title: 'Contribution', text: 'I reviewed published architectures, prepared the dataset, trained model variants, and evaluated building, floor, and coordinate predictions.' },
@@ -85,7 +112,15 @@ export const projects: readonly Project[] = [
     organization: 'National Taiwan University of Science and Technology',
     status: 'Research prototype',
     stack: ['Kotlin', 'Swift', 'Flutter', 'Apptim', 'Xcode Developer Tools'],
-    pipeline: ['Biomechanical sensor data', 'Tensor formatting', 'Native inference', 'Output processing', 'Flutter interface'],
+    architecture: [
+      { nodes: [{ title: 'Biomechanical sensor data' }] },
+      { nodes: [{ title: 'Tensor preprocessing' }] },
+      { nodes: [
+        { title: 'Android', detail: 'Kotlin native inference', tone: 'green' },
+        { title: 'iOS', detail: 'Swift native inference', tone: 'blue' },
+      ] },
+      { nodes: [{ title: 'Shared Flutter interface', tone: 'violet' }] },
+    ],
     sections: [
       { title: 'Problem', text: 'The research team needed a way to run compressed models on Android and iOS and observe how inference behaved on mobile hardware.' },
       { title: 'Contribution', text: 'I integrated compressed models, built native Kotlin and Swift inference paths, connected them to a Flutter interface, and profiled the apps with Apptim and Xcode Developer Tools. The work built on the team’s model training and compression research.' },
@@ -118,7 +153,17 @@ export const projects: readonly Project[] = [
     duration: '45 days',
     status: 'Prototype',
     stack: ['Python', 'MediaPipe', 'OpenCV', 'Create ML', 'Core ML'],
-    pipeline: ['Camera frame', 'Chord and fret detection', 'Finger placement check', 'Spoken guidance'],
+    architecture: [
+      { nodes: [{ title: 'Camera frame' }] },
+      { nodes: [
+        { title: 'Fret detector', detail: 'Create ML', tone: 'green' },
+        { title: 'Hand landmarks', detail: 'MediaPipe', tone: 'green' },
+        { title: 'Chord detector', detail: 'Create ML, on a hand crop', tone: 'blue' },
+      ] },
+      { nodes: [{ title: 'Chord-first check', detail: 'whole hand, then one finger at a time', tone: 'violet' }] },
+      { nodes: [{ title: 'Strum check', detail: 'microphone, chord sound', tone: 'blue' }] },
+      { nodes: [{ title: 'Spoken coaching', detail: 'templates, one correction at a time', tone: 'amber' }] },
+    ],
     figure: {
       source: require('../../assets/projects/senara.jpg'),
       alt: 'Guitar fretboard with detected finger landmarks, string positions, and fret boundaries drawn over the camera image.',
@@ -157,7 +202,17 @@ export const projects: readonly Project[] = [
     status: 'Product in use; Rust rewrite in progress',
     stack: ['Python', 'FastAPI', 'FastMCP', 'Neo4j', 'MongoDB', 'Ollama', 'Rust', 'Axum'],
     link: { label: 'Visit loom4.kedata.cloud', url: 'https://loom4.kedata.cloud/' },
-    pipeline: ['Business question', 'Tool selection', 'Knowledge-graph search', 'SQL generation and validation', 'Answer from the connected database'],
+    architecture: [
+      { nodes: [{ title: 'Business question' }] },
+      { nodes: [{ title: 'Tool selector', detail: 'patterns and embeddings', tone: 'violet' }] },
+      { nodes: [
+        { title: 'Knowledge graph', detail: 'tables, joins, business concepts', tone: 'green' },
+        { title: 'Schema fallback', detail: 'when the graph finds nothing', tone: 'slate' },
+      ] },
+      { nodes: [{ title: 'SQL generation', detail: 'local model with schema, joins, sample rows', tone: 'blue' }] },
+      { nodes: [{ title: 'Validation', detail: 'up to two retries on syntax errors', tone: 'violet' }] },
+      { nodes: [{ title: 'Connected database', detail: 'runs the query, returns the answer' }] },
+    ],
     sections: [
       { title: 'Problem', text: 'The answer to a business question sits in a database, but getting it takes someone who knows SQL and which of hundreds of tables join. The data also cannot be sent to an outside AI service, so the models and the knowledge about the schema have to live on the customer’s own servers.' },
       { title: 'Contribution', text: 'I wrote most of the Python backend (73 of its 151 commits) and a share of the SQL service and the web app. That covers connecting a customer’s own database, importing its schema into the knowledge graph, choosing which tool answers a question, generating and checking the SQL, business concepts, teams and sharing, and security hardening. Since October 2026 I have also been rebuilding the backend in Rust. A teammate built most of the web interface.' },

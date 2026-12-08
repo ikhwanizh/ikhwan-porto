@@ -1,6 +1,7 @@
 import { Image } from 'expo-image';
 import { useLocalSearchParams } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
+import { ArchitectureDiagram } from '@/components/ArchitectureDiagram';
 import { PageShell, pageMetadata, SiteLink } from '@/components/PageShell';
 import { Section } from '@/components/Section';
 import { Text } from '@/components/Text';
@@ -69,14 +70,8 @@ export default function ProjectPage() {
           <Text tone="muted">{project.metricContext}</Text>
         </Section>
       )}
-      <Section title="System workflow">
-        <View role="list" aria-label="Workflow steps" style={styles.pipeline}>
-          {project.pipeline.map((step, index) => (
-            <View key={step} role="listitem" style={[styles.step, { backgroundColor: colors.tint }]}>
-              <Text variant="label" tone="accent">{index + 1}. {step}</Text>
-            </View>
-          ))}
-        </View>
+      <Section title="Architecture">
+        <ArchitectureDiagram rows={project.architecture} />
       </Section>
       {project.figure && (
         <View style={styles.figure}>
@@ -107,6 +102,4 @@ const styles = StyleSheet.create({
   propertyValue: { flexBasis: 170, flexGrow: 1, flexShrink: 1 },
   metric: { flexBasis: 150, flexGrow: 1, padding: 16, borderRadius: 6, gap: 8 },
   value: { fontSize: 28, lineHeight: 34, fontWeight: '700' },
-  pipeline: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  step: { borderRadius: 5, paddingHorizontal: 12, paddingVertical: 8 },
 });
