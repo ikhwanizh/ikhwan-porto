@@ -25,6 +25,8 @@ export interface Project {
     title: string;
     label: string;
     detail: string;
+    tags: readonly string[];
+    result: string;
     cover: { light: CoverAsset; dark: CoverAsset };
   };
   filters: readonly (typeof categories)[number][];
@@ -36,7 +38,9 @@ export interface Project {
   link?: { label: string; url: `https://${string}` };
   metrics?: readonly { value: string; label: string }[];
   metricContext?: string;
-  architecture: readonly ArchRow[];
+  architecture?: readonly ArchRow[];
+  /** Shown under Selected work on the home page. */
+  featured?: boolean;
   figure?: { source: number; alt: string; caption: string; aspectRatio: number };
   sections: readonly { title: string; text: string }[];
 }
@@ -44,13 +48,16 @@ export interface Project {
 export const projects: readonly Project[] = [
   {
     slug: 'indoor-localization',
+    featured: true,
     card: {
       title: 'Indoor Localization',
       label: 'Deep Learning',
-      detail: '7.27 m reported RMSE',
+      detail: 'Predicts building, floor, and position from Wi-Fi signals.',
+      tags: ['Autoencoders', 'Multi-task learning'],
+      result: '7.27 m coordinate RMSE',
       cover: {
-        light: require('../../assets/projects/covers/indoor-localization-light.webp'),
-        dark: require('../../assets/projects/covers/indoor-localization.webp'),
+        light: require('../../assets/projects/covers/indoor-localization-results.webp'),
+        dark: require('../../assets/projects/covers/indoor-localization-results.webp'),
       },
     },
     title: 'Multi-Task Deep Learning for Indoor Localization',
@@ -81,6 +88,12 @@ export const projects: readonly Project[] = [
         { title: 'Coordinates', detail: 'regress', tone: 'amber' },
       ] },
     ],
+    figure: {
+      source: require('../../assets/projects/indoor-localization-results.webp'),
+      alt: 'Building and floor confusion matrices, a histogram of position error, and predicted against true coordinates.',
+      caption: 'Test-set evaluation: confusion matrices, error distribution, and predicted positions.',
+      aspectRatio: 1031 / 900,
+    },
     sections: [
       { title: 'Problem', text: 'Wi-Fi signal strengths are sparse and noisy. Reflections and differences between devices change fingerprints, and similar signals across floors introduce ambiguity.' },
       { title: 'Contribution', text: 'I reviewed published architectures, prepared the dataset, trained model variants, and evaluated building, floor, and coordinate predictions.' },
@@ -95,13 +108,16 @@ export const projects: readonly Project[] = [
   },
   {
     slug: 'parkinsons-edge-ai',
+    featured: true,
     card: {
       title: 'Parkinson’s Assessment',
       label: 'Edge AI',
-      detail: 'Cross-platform inference',
+      detail: 'Runs compressed research models natively on mobile phones.',
+      tags: ['Kotlin', 'Swift', 'Flutter'],
+      result: 'Android + iOS prototype',
       cover: {
-        light: require('../../assets/projects/covers/parkinsons-edge-ai-light.webp'),
-        dark: require('../../assets/projects/covers/parkinsons-edge-ai.webp'),
+        light: require('../../assets/projects/covers/parkinsons-screens.webp'),
+        dark: require('../../assets/projects/covers/parkinsons-screens.webp'),
       },
     },
     title: "Cross-Platform On-Device AI for Parkinson’s Assessment",
@@ -121,6 +137,12 @@ export const projects: readonly Project[] = [
       ] },
       { nodes: [{ title: 'Shared Flutter interface', tone: 'violet' }] },
     ],
+    figure: {
+      source: require('../../assets/projects/parkinsons-screens.webp'),
+      alt: 'Three Android screens showing model information, a per-person prediction with a sensor chart, and the prediction log manager.',
+      caption: 'The Android build: model info, per-person prediction, and prediction logs.',
+      aspectRatio: 1060 / 840,
+    },
     sections: [
       { title: 'Problem', text: 'The research team needed a way to run compressed models on Android and iOS and observe how inference behaved on mobile hardware.' },
       { title: 'Contribution', text: 'I integrated compressed models, built native Kotlin and Swift inference paths, connected them to a Flutter interface, and profiled the apps with Apptim and Xcode Developer Tools. The work built on the team’s model training and compression research.' },
@@ -135,13 +157,16 @@ export const projects: readonly Project[] = [
   },
   {
     slug: 'senara',
+    featured: true,
     card: {
       title: 'Senara',
       label: 'Computer Vision',
-      detail: 'Accessible guitar practice',
+      detail: 'Spoken chord coaching for blind and low-vision guitar learners.',
+      tags: ['MediaPipe', 'OpenCV', 'Core ML'],
+      result: 'On-device prototype',
       cover: {
-        light: require('../../assets/projects/covers/senara-light.webp'),
-        dark: require('../../assets/projects/covers/senara.webp'),
+        light: require('../../assets/projects/senara-card.jpg'),
+        dark: require('../../assets/projects/senara-card.jpg'),
       },
     },
     title: 'Senara',
@@ -184,10 +209,13 @@ export const projects: readonly Project[] = [
   },
   {
     slug: 'loom4',
+    featured: true,
     card: {
       title: 'Loom4',
       label: 'Text-to-SQL',
-      detail: 'On-premises AI business intelligence',
+      detail: 'Plain-language business questions, answered from your own database.',
+      tags: ['FastAPI', 'Neo4j', 'Rust'],
+      result: 'Product in use',
       cover: {
         light: require('../../assets/projects/covers/loom4-light.webp'),
         dark: require('../../assets/projects/covers/loom4.webp'),
@@ -223,6 +251,170 @@ export const projects: readonly Project[] = [
       },
       { title: 'Decisions and trade-offs', text: 'The graph store runs as a single Neo4j database with a user filter on every search, because Community Edition cannot give each user a database; the cost is that isolation depends on every query carrying that filter. Neo4j is optional in the health check, so the service stays up without it. Timeouts grew from 30 to 300 seconds after slow concept generation on CPU-only servers, and knowledge processing runs in the background with a status endpoint. The Rust monolith replaces three services (the FastAPI backend, the SQL service and the web server) with one binary, and it keeps Python-compatible behaviour, including tokens, password hashing and encrypted secrets, so existing users and stored data keep working.' },
       { title: 'Limitations and lessons', text: 'I do not have a published evaluation set for the SQL answers, so this page makes no accuracy claim. The Rust rewrite is in progress and not every endpoint has moved yet. On customer hardware, the slowest step is the language model, so the design has to plan for waiting: background jobs, long timeouts and a fallback when search comes back empty.' },
+    ],
+  },
+  {
+    slug: "transify",
+    card: {
+      title: "Transify",
+      label: "Accessibility",
+      detail: "Translates spoken Indonesian into SIBI sign language.",
+      tags: ["Kotlin", "Android", "NestJS"],
+      result: "Award winner · UNITY #12",
+      cover: {
+        light: require('../../assets/projects/covers/transify.webp'),
+        dark: require('../../assets/projects/covers/transify.webp'),
+      },
+    },
+    title: "Transify: Speech to Indonesian Sign Language",
+    summary: "An Android app that turns spoken Indonesian into SIBI (Sistem Isyarat Bahasa Indonesia) to ease communication with deaf and hard-of-hearing people.",
+    category: "Mobile",
+    filters: ["Mobile", "Backend"],
+    role: "Full stack (mobile and back end)",
+    organization: "Personal project",
+    status: "Award winner at UNITY #12",
+    stack: ["Android", "Kotlin", "NestJS"],
+    figure: {
+      source: require('../../assets/projects/covers/transify.webp'),
+      alt: 'Three phone screens showing SIBI sign videos and speech input.',
+      caption: 'Speech input and the matching SIBI signs.',
+      aspectRatio: 16 / 9,
+    },
+    sections: [
+      { title: "Problem", text: "Deaf and hard-of-hearing people in Indonesia face communication barriers with people who do not sign." },
+      { title: "Contribution", text: "I took the idea to a working application, leading the whole development cycle and designing and building both the mobile app and the backend." },
+      { title: "How it works", text: "The app captures speech, converts it to text, and shows the matching SIBI signs with the recognised words." },
+    ],
+  },
+  {
+    slug: "astrid-log-analysis",
+    card: {
+      title: "ASTRID Log Analysis",
+      label: "GenAI + RPA",
+      detail: "Automates sentiment and topic analysis of HR chatbot logs.",
+      tags: ["Python", "UiPath", "GenAI"],
+      result: "Top 5 · ICStar Hackathon 2024",
+      cover: {
+        light: require('../../assets/projects/covers/astrid.webp'),
+        dark: require('../../assets/projects/covers/astrid.webp'),
+      },
+    },
+    title: "Chat Log Analysis for ASTRID GPT",
+    summary: "A hackathon system that analyses HR chatbot logs for sentiment, topics, and recommendations, built for an Indosat Ooredoo Hutchison use case with dummy data.",
+    category: "Applied AI",
+    filters: ["Applied AI", "Generative AI"],
+    role: "ML engineer",
+    organization: "ICStar Hackathon 2024",
+    status: "Hackathon prototype",
+    stack: ["Python", "UiPath", "Generative AI"],
+    figure: {
+      source: require('../../assets/projects/covers/astrid.webp'),
+      alt: 'HR analysis output listing suggestions and the most discussed topics per period.',
+      caption: 'Sample output generated from dummy data.',
+      aspectRatio: 16 / 9,
+    },
+    sections: [
+      { title: "Problem", text: "Reviewing chatbot logs by hand took about 20 minutes per log." },
+      { title: "Approach", text: "Robotic process automation moves the logs through the pipeline, and generative AI performs sentiment analysis, topic modelling, and writes actionable recommendations." },
+      { title: "Results", text: "The team reported that processing time fell from 20 minutes to 3 minutes per log. The work used dummy data." },
+    ],
+  },
+  {
+    slug: "agrodry",
+    card: {
+      title: "AgroDry",
+      label: "IoT",
+      detail: "Monitors and controls crop drying equipment from a phone.",
+      tags: ["Kotlin", "Android", "Firebase"],
+      result: "Client app",
+      cover: {
+        light: require('../../assets/projects/covers/agrodry.webp'),
+        dark: require('../../assets/projects/covers/agrodry.webp'),
+      },
+    },
+    title: "AgroDry: IoT Control for Crop Drying",
+    summary: "An Android app that monitors and controls temperature and humidity in drying equipment for tobacco and other farm commodities.",
+    category: "Mobile",
+    filters: ["Mobile"],
+    role: "Mobile engineer (Android)",
+    organization: "PT Helber Elektronika Indonesia",
+    status: "Client project",
+    stack: ["Android", "Kotlin", "Firebase", "IoT"],
+    figure: {
+      source: require('../../assets/projects/covers/agrodry.webp'),
+      alt: 'Phone screens showing commodity information, live temperature and humidity controls, and operating instructions.',
+      caption: 'Commodity information, live control, and instructions.',
+      aspectRatio: 16 / 9,
+    },
+    sections: [
+      { title: "Problem", text: "Drying conditions decide the quality of the produce, and poor control risks damaging it." },
+      { title: "What it does", text: "Farmers see live temperature and humidity, set the target temperature, stop the heater, and read operating instructions in the app." },
+      { title: "Contribution", text: "I built the Android app together with the electrical engineering team." },
+    ],
+  },
+  {
+    slug: "travelkuy",
+    card: {
+      title: "TravelKuy",
+      label: "iOS",
+      detail: "Packing checklist that recognises hiking gear with on-device ML.",
+      tags: ["Swift", "SwiftUI", "Core ML"],
+      result: "Swift Student Challenge 2024 entry",
+      cover: {
+        light: require('../../assets/projects/covers/travelkuy.webp'),
+        dark: require('../../assets/projects/covers/travelkuy.webp'),
+      },
+    },
+    title: "TravelKuy: Gear Checks for Hikers",
+    summary: "An iOS app that helps hikers prepare for a trip and check off gear using machine learning classification.",
+    category: "Mobile",
+    filters: ["Mobile", "Applied AI"],
+    role: "Mobile engineer (iOS)",
+    organization: "Personal project",
+    status: "Swift Student Challenge 2024 entry",
+    stack: ["Swift", "SwiftUI", "Core ML"],
+    figure: {
+      source: require('../../assets/projects/covers/travelkuy.webp'),
+      alt: 'Two tablets showing a trip plan, detected gear, and the packing list.',
+      caption: 'Trip plan, item detection, and packing list.',
+      aspectRatio: 16 / 9,
+    },
+    sections: [
+      { title: "Problem", text: "Before a hike I often had to re-check my gear to make sure nothing was left behind." },
+      { title: "What it does", text: "Trip plans hold item lists, and image classification identifies items so they can be checked off quickly." },
+    ],
+  },
+  {
+    slug: "samakaki",
+    card: {
+      title: "Samakaki",
+      label: "Social",
+      detail: "Family social network with lineage tracking.",
+      tags: ["Kotlin", "Android"],
+      result: "Published on Google Play",
+      cover: {
+        light: require('../../assets/projects/covers/samakaki.webp'),
+        dark: require('../../assets/projects/covers/samakaki.webp'),
+      },
+    },
+    title: "Samakaki: A Family Social Network",
+    summary: "A family-friendly social app where members share stories and keep track of their family lineage.",
+    category: "Mobile",
+    filters: ["Mobile"],
+    role: "Mobile engineer (Android)",
+    organization: "PT Qatros Teknologi Nusantara",
+    status: "Client project",
+    stack: ["Android", "Kotlin"],
+    link: { label: "View on Google Play", url: "https://play.google.com/store/apps/details?id=com.qatros.samakaki" },
+    figure: {
+      source: require('../../assets/projects/covers/samakaki.webp'),
+      alt: 'Phone screens showing the Samakaki logo, a family tree, and the social feed.',
+      caption: 'Family tree and feed.',
+      aspectRatio: 16 / 9,
+    },
+    sections: [
+      { title: "Product", text: "Samakaki connects family members through shared moments and stories, with a family tree for exploring and maintaining their history." },
+      { title: "Contribution", text: "I built the Android app as part of the Qatros mobile team, taking part in design, development, and launch." },
     ],
   },
 ];

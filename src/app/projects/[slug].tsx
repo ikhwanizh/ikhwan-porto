@@ -70,9 +70,11 @@ export default function ProjectPage() {
           <Text tone="muted">{project.metricContext}</Text>
         </Section>
       )}
-      <Section title="Architecture">
-        <ArchitectureDiagram rows={project.architecture} />
-      </Section>
+      {project.architecture && (
+        <Section title="Architecture">
+          <ArchitectureDiagram rows={project.architecture} />
+        </Section>
+      )}
       {project.figure && (
         <View style={styles.figure}>
           <Image

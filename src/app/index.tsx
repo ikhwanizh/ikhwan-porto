@@ -15,19 +15,21 @@ export function generateMetadata() {
 
 const featuredExperience = ['apple-academy', 'ntust', 'kedata', 'qiscus'];
 
-export default function Home() {
+function Tech({ name }: { name: string }) {
   const colors = useColors();
+  return <Text variant="label" style={[styles.tech, { backgroundColor: colors.tint }]}>{` ${name} `}</Text>;
+}
+
+export default function Home() {
   return (
     <PageShell cover>
       <View style={styles.hero}>
         <Text variant="title">{profile.name}</Text>
-        <View style={styles.property}>
-          <Text variant="label" tone="muted">Focus</Text>
-          <Text>{profile.title}</Text>
-        </View>
-        <View style={[styles.callout, { backgroundColor: colors.tint }]}>
-          <Text tone="muted">{profile.intro}</Text>
-        </View>
+        <Text variant="h3">Software engineer and AI researcher working on applied AI and on-device inference.</Text>
+        <Text style={styles.line}>
+          I build with <Tech name="Python" />, <Tech name="Go" />, <Tech name="Rust" />, and <Tech name="Swift" />.
+        </Text>
+        <Text tone="muted">3+ years of combined experience across software engineering and academic AI research.</Text>
         <View style={styles.actions}>
           <SiteLink href="/projects" primary>Explore My Work</SiteLink>
           <SiteLink href={profile.github}>GitHub</SiteLink>
@@ -35,7 +37,8 @@ export default function Home() {
         </View>
       </View>
       <Section title="Selected work">
-        <ProjectCards items={projects} />
+        <ProjectCards items={projects.filter(({ featured }) => featured)} />
+        <SiteLink href="/projects">All projects</SiteLink>
       </Section>
       <Section title="Experience">
         {featuredExperience.map((id) => {
@@ -59,9 +62,9 @@ export default function Home() {
 }
 
 const styles = StyleSheet.create({
-  hero: { gap: 16 },
-  property: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 20 },
-  callout: { borderRadius: 6, padding: 16, gap: 8 },
+  hero: { gap: 12 },
+  line: { lineHeight: 32 },
+  tech: { borderRadius: 4, paddingVertical: 3 },
   actions: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 16, marginTop: 4 },
   role: { gap: 3 },
 });
