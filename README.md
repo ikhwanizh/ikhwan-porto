@@ -1,6 +1,6 @@
 # Ikhwan Inzaghi — AI portfolio
 
-An Expo Router portfolio with nine project case studies, a filterable project archive, research and publication details, experience, and biography.
+An Expo Router portfolio with ten project case studies, a filterable project archive, research and publication details, experience, and biography.
 
 ## Develop and verify
 

@@ -1,4 +1,4 @@
-export const categories = ['Research', 'Applied AI', 'Edge AI', 'Generative AI', 'Backend', 'Mobile'] as const;
+export const categories = ['Research', 'Applied AI', 'Edge AI', 'Generative AI', 'Backend', 'DevOps', 'Mobile'] as const;
 
 export type Tone = 'slate' | 'green' | 'blue' | 'violet' | 'amber';
 
@@ -251,6 +251,59 @@ export const projects: readonly Project[] = [
       },
       { title: 'Decisions and trade-offs', text: 'The graph store runs as a single Neo4j database with a user filter on every search, because Community Edition cannot give each user a database; the cost is that isolation depends on every query carrying that filter. Neo4j is optional in the health check, so the service stays up without it. Timeouts grew from 30 to 300 seconds after slow concept generation on CPU-only servers, and knowledge processing runs in the background with a status endpoint. The Rust monolith replaces three services (the FastAPI backend, the SQL service and the web server) with one binary, and it keeps Python-compatible behaviour, including tokens, password hashing and encrypted secrets, so existing users and stored data keep working.' },
       { title: 'Limitations and lessons', text: 'I do not have a published evaluation set for the SQL answers, so this page makes no accuracy claim. The Rust rewrite is in progress and not every endpoint has moved yet. On customer hardware, the slowest step is the language model, so the design has to plan for waiting: background jobs, long timeouts and a fallback when search comes back empty.' },
+    ],
+  },
+  {
+    slug: 'self-hosted-ci-runners',
+    card: {
+      title: 'Self-Hosted CI Runners',
+      label: 'CI Infrastructure',
+      detail: 'Runs GitHub Actions jobs for private repositories on our own server.',
+      tags: ['GitHub Actions', 'Docker', 'Dokploy'],
+      result: 'Running CI in two repositories',
+      cover: {
+        light: require('../../assets/projects/covers/ci-runners-light.webp'),
+        dark: require('../../assets/projects/covers/ci-runners.webp'),
+      },
+    },
+    title: 'Self-Hosted GitHub Actions Runners',
+    summary: 'Two kinds of GitHub Actions runner for Kedata Indonesia’s private repositories, deployed as containers on our own server: a light one for lint, builds and unit tests, and one with its own Docker daemon.',
+    category: 'DevOps',
+    filters: ['DevOps'],
+    role: 'Backend engineer',
+    organization: 'Kedata Indonesia',
+    status: 'Light runners in use; Docker runner awaiting its first job',
+    stack: ['GitHub Actions', 'Docker', 'Docker Compose', 'Docker-in-Docker', 'Dokploy', 'Bash'],
+    architecture: [
+      { nodes: [{ title: 'Push or pull request' }] },
+      { nodes: [{ title: 'GitHub Actions queue', detail: 'the job’s label picks the runner', tone: 'violet' }] },
+      { nodes: [
+        { title: 'Light runner', detail: 'two replicas, no Docker', tone: 'green' },
+        { title: 'Docker runner', detail: 're-registers per job', tone: 'blue' },
+      ] },
+      { nodes: [
+        { title: 'Lint, build, test', tone: 'green' },
+        { title: 'Its own Docker daemon', detail: 'databases and image builds', tone: 'blue' },
+      ] },
+      { nodes: [{ title: 'Check result on GitHub', tone: 'amber' }] },
+    ],
+    figure: {
+      source: require('../../assets/projects/ci-runners-log.webp'),
+      alt: 'Runner log with success lines for connecting to GitHub, adding the runner and saving its settings, ending with “Listening for Jobs”.',
+      caption: 'The Docker runner registers with GitHub and waits for a job.',
+      aspectRatio: 820 / 404,
+    },
+    sections: [
+      { title: 'Problem', text: 'GitHub-hosted runner minutes were no longer available to the organization, so jobs in its private repositories did not start and pull requests had no working checks. CI had to move to a server we manage, without giving every job control over that server.' },
+      { title: 'Contribution', text: 'I designed the two-runner setup and wrote its Compose files, the cleanup script, example workflows, and the guide for connecting a repository. I also moved the first repository, a Go backend, to the light runner. A teammate adapted the workflow of the second one, a Go and Nuxt application.' },
+      { title: 'Method and architecture', text: 'The runners are containers managed with Dokploy. A workflow chooses one through its runs-on label. The light runner has two replicas and handles linting, builds and unit tests. The Docker runner is paired with a separate Docker daemon that listens only on the loopback interface they share, so a job can start a database or build an image there. Before each job, a hook removes the containers, networks and volumes left by earlier ones. Images and build cache stay until the disk is 80% full.' },
+      {
+        title: 'Why this works',
+        text: 'The runners connect out to GitHub and pick up work from there, so the server needs no domain or open port for them. Most checks never need Docker, so they run where no Docker daemon is available at all. Jobs that do need it get a daemon separate from the one that runs the server’s own containers. Ports published by a job appear on localhost, as they do on GitHub-hosted runners, so existing workflows should need little more than a new label.',
+      },
+      { title: 'Decisions and trade-offs', text: 'I never mount the host’s docker.sock, because that would let any job control every container on the server. The cost is a second daemon, which has to run privileged. Public repositories stay disconnected, since a stranger’s pull request could run code on our machine. Databases start inside the job instead of being shared, so each run begins empty and uses the version its project expects, at the cost of startup time. The Docker runner is ephemeral and registers again after every job. The light runner currently keeps its registration, so files from one job can still be there for the next.' },
+      { title: 'Results', text: 'The light runner has run real CI for both repositories, and their checks pass. The Go backend runs vet, build and race tests. The Go and Nuxt application runs its type check, builds and Go tests, but its MongoDB integration tests are skipped there because the light runner has no Docker. The Docker runner is registered and waiting. In a local trial it passed 39 MongoDB tests, built an image, handled bind mounts and cleaned up between jobs, but it has not run a real CI job yet.' },
+      { title: 'Limitations and lessons', text: 'This setup has only just started running, so I have no reliability or cost figures to report. The privileged daemon is not a strong security boundary: the Docker runner belongs on a separate server that holds nothing but CI. The runner image still uses the latest tag and should be pinned so that updates are deliberate. The skipped database tests were the most useful lesson: a green check only proves what actually ran. The next step is to move those tests to the Docker runner and confirm in the log that none are skipped.' },
     ],
   },
   {
